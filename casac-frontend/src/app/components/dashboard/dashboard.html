@@ -4,6 +4,7 @@
     <nav class="nav-links">
       <a routerLink="/dashboard" class="nav-btn active">Nexo Advisor</a>
       <a routerLink="/profile" class="nav-btn">Mi Perfil</a>
+      <a routerLink="/news" class="nav-btn">Noticias</a>
       <span class="user-email">{{ userEmail }}</span>
       <button class="btn-logout" (click)="onLogout()">Cerrar sesión</button>
     </nav>
@@ -31,14 +32,41 @@
 
       @if (response(); as res) {
         <div class="context-pills">
-          <span>Perfil: <strong>{{ res.contextoCartera.perfilRiesgo }}</strong></span>
-          <span>Nivel: <strong>{{ res.contextoCartera.nivelRiesgo }}</strong></span>
-          <span>Horizonte: <strong>{{ res.contextoCartera.horizontePrincipal }}</strong></span>
-          <span>Objetivo: <strong>{{ res.contextoCartera.objetivo }}</strong></span>
+          <span>Perfil: <strong>{{ res.contextoCartera.perfilRiesgo || 'Moderado' }}</strong></span>
+          <span>Nivel: <strong>{{ res.contextoCartera.nivelRiesgo || '4/7' }}</strong></span>
+          <span>Horizonte: <strong>{{ res.contextoCartera.horizontePrincipal || '5-10 años' }}</strong></span>
+          <span>Objetivo: <strong>{{ res.contextoCartera.objetivo || 'Crecimiento' }}</strong></span>
+          @if (res.contextoCartera.capitalInicial) {
+            <span>Capital: <strong>${{ res.contextoCartera.capitalInicial | number }} USD</strong></span>
+          }
         </div>
 
         <div class="reply-box">
           <pre>{{ res.reply }}</pre>
+        </div>
+      }
+    </section>
+
+    <section class="history-section">
+      <h3>Historial de Consultas Recientes</h3>
+
+      @if (loadingHistory()) {
+        <p class="muted">Cargando historial desde Firestore...</p>
+      } @else if (history().length === 0) {
+        <p class="muted">Aún no tienes consultas guardadas con Nexo Advisor.</p>
+      } @else {
+        <div class="history-list">
+          @for (item of history(); track item.id) {
+            <article class="history-card">
+              <div class="history-header">
+                <span class="history-q">{{ item.question }}</span>
+                <span class="history-meta">
+                  {{ item.contextoCartera.perfilRiesgo || 'Moderado' }} · {{ item.timestamp | date:'short' }}
+                </span>
+              </div>
+              <pre class="history-a">{{ item.reply }}</pre>
+            </article>
+          }
         </div>
       }
     </section>

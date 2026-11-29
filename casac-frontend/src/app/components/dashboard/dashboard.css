@@ -166,3 +166,62 @@ textarea:focus {
   padding: 0.65rem;
   border-radius: 8px;
 }
+
+.history-section {
+  margin-top: 2rem;
+}
+
+.history-section h3 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: #cbd5e1;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.history-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #1e293b;
+}
+
+.history-q {
+  font-weight: 600;
+  color: #10b981;
+  font-size: 0.95rem;
+}
+
+.history-meta {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.history-a {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}

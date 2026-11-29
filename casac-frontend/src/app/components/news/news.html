@@ -1,0 +1,90 @@
+<div class="dash-layout">
+  <header class="topbar">
+    <div class="brand">Casa C <span>· Finanzas Inteligentes</span></div>
+    <nav class="nav-links">
+      <a routerLink="/dashboard" class="nav-btn">Nexo Advisor</a>
+      <a routerLink="/news" class="nav-btn active">Noticias</a>
+      <a routerLink="/profile" class="nav-btn">Mi Perfil</a>
+      <span class="user-email">{{ userEmail }}</span>
+      <button class="btn-logout" (click)="onLogout()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="dash-content">
+    <section class="news-header-card">
+      <div class="title-row">
+        <div>
+          <h2>Market Intelligence · Noticias Financieras</h2>
+          <p class="subtitle">Titulares en tiempo real y análisis de impacto calibrado a tu perfil de riesgo.</p>
+        </div>
+
+        <form class="search-form" (ngSubmit)="onSearch()">
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            name="searchQuery"
+            placeholder="Buscar ticker o tema (ej. NVDA, Dólar, Ecopetrol)..."
+          />
+          <button type="submit" class="btn-search">Buscar</button>
+        </form>
+      </div>
+
+      <div class="category-tabs">
+        @for (cat of categories; track cat.id) {
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="selectedCategory() === cat.id"
+            (click)="searchQuery = ''; fetchNews(cat.id)"
+          >
+            {{ cat.label }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (aiSummary(); as summary) {
+      <section class="impact-banner">
+        <div class="impact-top">
+          <span class="badge-ia">Análisis de Impacto · Nexo Advisor</span>
+          <button class="btn-close" (click)="aiSummary.set(null)">Cerrar</button>
+        </div>
+        <h4>{{ summary.title }}</h4>
+        <pre>{{ summary.reply }}</pre>
+      </section>
+    }
+
+    @if (error()) {
+      <div class="error-msg">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="muted">Sincronizando titulares financieros...</p>
+    } @else {
+      <section class="news-grid">
+        @for (item of articles(); track item.id) {
+          <article class="news-card">
+            <div class="news-meta">
+              <span class="news-source">{{ item.source }}</span>
+              <span class="news-date">{{ item.publishedAt | date:'short' }}</span>
+            </div>
+            <h3 class="news-title">{{ item.title }}</h3>
+            <div class="news-actions">
+              <a [href]="item.url" target="_blank" rel="noopener noreferrer" class="btn-link">
+                Leer fuente ↗
+              </a>
+              <button
+                type="button"
+                class="btn-analyze"
+                (click)="analyzeImpact(item)"
+                [disabled]="analyzingId() === item.id"
+              >
+                {{ analyzingId() === item.id ? 'Analizando...' : 'Analizar con Nexo' }}
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  </main>
+</div>
