@@ -31,6 +31,8 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const paymentRoutes = require('./routes/paymentRoutes');
+app.use('/api/payments', paymentRoutes);
 app.listen(PORT, () => {
   console.log(`Servidor Casa C corriendo en http://localhost:${PORT}`);
 });
