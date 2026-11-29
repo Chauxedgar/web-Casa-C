@@ -5,6 +5,7 @@ import { Dashboard } from './components/dashboard/dashboard';
 import { Profile } from './components/profile/profile';
 import { News } from './components/news/news';
 import { authGuard } from './guards/auth-guard';
+import { Premium } from './components/premium/premium';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'news', component: News, canActivate: [authGuard] },
+  { path: 'premium', component: Premium, canActivate: [authGuard] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' }
 ];

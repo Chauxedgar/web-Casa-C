@@ -1,0 +1,62 @@
+<div class="dash-layout">
+  <header class="topbar">
+    <div class="brand">Casa C <span>· Finanzas Inteligentes</span></div>
+    <nav class="nav-links">
+      <a routerLink="/dashboard" class="nav-btn">Nexo Advisor</a>
+      <a routerLink="/news" class="nav-btn">Noticias</a>
+      <a routerLink="/profile" class="nav-btn">Mi Perfil</a>
+      <a routerLink="/premium" class="nav-btn active">Plan Premium</a>
+      <span class="user-email">{{ userEmail }}</span>
+      <button class="btn-logout" (click)="onLogout()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="dash-content">
+    @if (successMsg()) {
+      <div class="success-banner">{{ successMsg() }}</div>
+    }
+
+    @if (error()) {
+      <div class="error-msg">{{ error() }}</div>
+    }
+
+    <div class="plans-grid">
+      <section class="plan-card">
+        <span class="plan-badge">Actual</span>
+        <h3>Plan Estándar</h3>
+        <div class="price">$0 <span>USD / mes</span></div>
+        <ul class="features">
+          <li>✓ Consultas básicas a Nexo Advisor</li>
+          <li>✓ Perfil de riesgo en Firestore</li>
+          <li>✓ Titulares financieros generales</li>
+          <li class="disabled">✕ Análisis ilimitado de portafolio con IA</li>
+          <li class="disabled">✕ Alertas de impacto macroeconómico</li>
+        </ul>
+        <button class="btn-secondary" disabled>
+          {{ isPremium() ? 'Plan anterior' : 'Tu plan actual' }}
+        </button>
+      </section>
+
+      <section class="plan-card featured">
+        <span class="plan-badge pro">Recomendado</span>
+        <h3>Casa C Premium</h3>
+        <div class="price">$10 <span>USD · pago único</span></div>
+        <ul class="features">
+          <li>✓ Consultas ilimitadas a Nexo Advisor IA</li>
+          <li>✓ Análisis de impacto en tiempo real sobre noticias</li>
+          <li>✓ Calibración avanzada por horizonte y capital</li>
+          <li>✓ Soporte prioritario y reportes exportables</li>
+        </ul>
+
+        @if (isPremium()) {
+          <button class="btn-premium active-plan" disabled>✓ Plan Premium Activo</button>
+        } @else {
+          <button class="btn-premium" (click)="startCheckout()" [disabled]="loading()">
+            {{ loading() ? 'Conectando con Mercado Pago...' : 'Pagar $10 USD con Mercado Pago' }}
+          </button>
+        }
+        <p class="sandbox-note">Serás redirigido al entorno Sandbox seguro de Mercado Pago.</p>
+      </section>
+    </div>
+  </main>
+</div>

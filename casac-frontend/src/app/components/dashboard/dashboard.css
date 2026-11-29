@@ -225,3 +225,45 @@ textarea:focus {
   line-height: 1.5;
   color: #cbd5e1;
 }
+
+.upgrade-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: linear-gradient(90deg, #0f172a 0%, #064e3b 100%);
+  border: 1px solid #10b981;
+  border-radius: 12px;
+  padding: 1rem 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.upgrade-banner strong {
+  display: block;
+  color: #f8fafc;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.upgrade-banner span {
+  color: #cbd5e1;
+  font-size: 0.88rem;
+}
+
+.btn-upgrade {
+  padding: 0.6rem 1.15rem;
+  background: #10b981;
+  color: #06281e;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-upgrade:hover {
+  background: #34d399;
+  transform: translateY(-1px);
+}

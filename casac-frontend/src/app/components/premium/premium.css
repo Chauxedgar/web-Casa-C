@@ -1,0 +1,201 @@
+.dash-layout {
+  min-height: 100vh;
+  background: #0b0f19;
+  color: #f8fafc;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+}
+
+.brand {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.brand span {
+  color: #94a3b8;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.nav-btn {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.nav-btn.active {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  font-weight: 600;
+}
+
+.user-email {
+  color: #94a3b8;
+  font-size: 0.85rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid #334155;
+}
+
+.btn-logout {
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dash-content {
+  max-width: 920px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.plan-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-card.featured {
+  border-color: #10b981;
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.12);
+}
+
+.plan-badge {
+  align-self: flex-start;
+  background: #1e293b;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.plan-badge.pro {
+  background: rgba(16, 185, 129, 0.18);
+  color: #10b981;
+}
+
+.plan-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.price {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 1.5rem;
+}
+
+.price span {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: #cbd5e1;
+  font-size: 0.92rem;
+  flex: 1;
+}
+
+.features li.disabled {
+  color: #475569;
+}
+
+.btn-premium {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background: #009ee3;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-premium:hover:not(:disabled) {
+  background: #0089c7;
+}
+
+.btn-premium:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-premium.active-plan {
+  background: #10b981;
+  color: #06281e;
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 0.85rem;
+  background: #1e293b;
+  color: #64748b;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sandbox-note {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.success-banner {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.2rem;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid #10b981;
+  color: #6ee7b7;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.error-msg {
+  margin-bottom: 1.5rem;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  padding: 0.75rem;
+  border-radius: 8px;
+}
