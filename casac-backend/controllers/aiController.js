@@ -5,105 +5,101 @@ exports.askAdvisor = async (req, res) => {
     const uid = req.user.uid;
     const { message } = req.body;
 
-    if (!message || message.trim() === '') {
-      return res.status(400).json({ error: 'Debes enviar una pregunta o mensaje para el AI Advisor.' });
+    if (!message || !message.trim()) {
+      return res.status(400).json({ error: 'El mensaje es obligatorio.' });
     }
 
-    // 1. Leemos el perfil y contexto financiero del inversor desde Firestore
+    // 1. Leer perfil actualizado desde Firestore (guardado por userController.js)
     const userDoc = await db.collection('users').doc(uid).get();
     const userData = userDoc.exists ? userDoc.data() : {};
-    const preferencias = userData.preferenciasInversion || {
-      perfilRiesgo: 'Moderado',
-      nivelRiesgo: '4/7',
-      horizontePrincipal: '5-10 años',
-      objetivo: 'Crecimiento'
+
+    const contextoCartera = {
+      perfilRiesgo: userData.perfilRiesgo || 'Moderado',
+      nivelRiesgo: userData.nivelRiesgo || '4/7',
+      horizontePrincipal: userData.horizontePrincipal || '5-10 años',
+      objetivo: userData.objetivo || 'Crecimiento',
+      capitalInicial: Number(userData.capitalInicial) || 0
     };
 
-    // 2. Preparamos el contexto del sistema (Nexo Advisor de Casa C)
-    const systemPrompt = `Eres Nexo Advisor, el asesor financiero inteligente de la plataforma Casa C.
-Contexto del inversor:
-- Nombre: ${userData.displayName || 'Inversor'}
-- Patrimonio sincronizado: €${userData.patrimonioSincronizado || 0}
-- Perfil de riesgo: ${preferencias.perfilRiesgo} (${preferencias.nivelRiesgo})
-- Horizonte de inversión: ${preferencias.horizontePrincipal}
-- Objetivo principal: ${preferencias.objetivo}
-- Temas de interés: ${(preferencias.temasInteres || []).join(', ')}
+    console.log(`[Nexo Advisor] Contexto leído para UID ${uid}:`, contextoCartera);
 
-Instrucciones:
-- Responde en español de forma clara, ejecutiva y fundamentada en gestión de portafolios y diversificación.
-- Adapta tus sugerencias al perfil de riesgo y horizonte del usuario.
-- Incluye al final una breve nota aclarando que es una estimación orientativa y no constituye asesoría financiera regulada.`;
+    // 2. Calibrar system prompt con el perfil real de Firestore
+    const systemPrompt = `Eres Nexo Advisor, asesor financiero de Casa C.
+Calibra obligatoriamente tu recomendación a este perfil real del inversor:
+- Perfil de riesgo: ${contextoCartera.perfilRiesgo} (${contextoCartera.nivelRiesgo})
+- Horizonte de inversión: ${contextoCartera.horizontePrincipal}
+- Objetivo principal: ${contextoCartera.objetivo}
+- Capital base de referencia: $${contextoCartera.capitalInicial} USD
+Sé directo, estructurado y conciso.`;
 
-    let aiReply = '';
+    // 3. Llamar a Groq API
+    const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message }
+        ],
+        max_tokens: 650,
+        temperature: 0.4
+      })
+      
+    });
 
-    // 3. Llamada a Groq API si está configurada la clave
-    if (process.env.GROQ_API_KEY) {
-      const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: message }
-          ],
-          temperature: 0.4,
-          max_tokens: 900
-        })
-      });
-
-      const groqData = await groqResponse.json();
-      if (!groqResponse.ok) {
-        throw new Error(groqData.error?.message || 'Error al consultar el motor de IA');
-      }
-
-      aiReply = groqData.choices[0].message.content;
-    } else {
-      // Respuesta de respaldo estructurada si aún no se agrega GROQ_API_KEY en .env
-      aiReply = `Basado en tu perfil ${preferencias.perfilRiesgo} y horizonte de ${preferencias.horizontePrincipal}, una opción equilibrada sería diversificar tu exposición reduciendo concentración sectorial y asignando un porcentaje a renta fija de corta duración y activos defensivos. (Modo simulación: agrega GROQ_API_KEY en .env para activar el modelo en vivo).`;
+    const data = await groqResponse.json();
+    if (!groqResponse.ok) {
+      console.error('Error desde Groq API:', groqResponse.status, data);
+      return res.status(groqResponse.status).json({ error: data.error?.message || 'Error en Groq API' });
+      
     }
 
-    // 4. Guardamos el intercambio en la subcolección 'ai_chats' del usuario en Firestore
-    const chatEntry = {
-      userMessage: message,
-      advisorReply: aiReply,
-      contextoUsado: preferencias,
-      timestamp: new Date().toISOString()
-    };
+    const reply = data.choices?.[0]?.message?.content || 'Sin respuesta disponible.';
+    const timestamp = new Date().toISOString();
 
-    await db.collection('users').doc(uid).collection('ai_chats').add(chatEntry);
+    // 4. Guardar consulta en el historial de Firestore para GET /api/ai/history
+    await db.collection('users').doc(uid).collection('advisor_history').add({
+      question: message.trim(),
+      reply,
+      contextoCartera,
+      timestamp
+    });
 
     return res.status(200).json({
       advisor: 'Nexo Advisor',
-      reply: aiReply,
-      contextoCartera: preferencias,
-      timestamp: chatEntry.timestamp
+      reply,
+      contextoCartera,
+      timestamp
     });
   } catch (error) {
-    console.error('Error en AI Advisor:', error);
-    return res.status(500).json({ error: 'Error al procesar la consulta con el AI Advisor.' });
+    console.error('Error en askAdvisor:', error);
+    return res.status(500).json({ error: 'Error interno al consultar a Nexo Advisor.' });
   }
 };
 
-// Obtener historial de conversaciones con el AI Advisor
 exports.getAdvisorHistory = async (req, res) => {
   try {
     const uid = req.user.uid;
     const snapshot = await db
       .collection('users')
       .doc(uid)
-      .collection('ai_chats')
+      .collection('advisor_history')
       .orderBy('timestamp', 'desc')
-      .limit(20)
+      .limit(10)
       .get();
 
-    const history = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const history = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
     return res.status(200).json({ history });
   } catch (error) {
-    console.error('Error al obtener historial de IA:', error);
-    return res.status(500).json({ error: 'Error interno al obtener el historial.' });
+    console.error('Error en getAdvisorHistory:', error);
+    return res.status(500).json({ error: 'Error al obtener el historial de consultas.' });
   }
 };

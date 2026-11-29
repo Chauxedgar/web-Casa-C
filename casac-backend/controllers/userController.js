@@ -1,5 +1,41 @@
 const { db } = require('../config/firebase');
 
+exports.getProfile = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+    const userRef = db.collection('users').doc(uid);
+    const doc = await userRef.get();
+
+    if (!doc.exists) {
+      return res.status(200).json({
+        uid,
+        email: req.user.email || '',
+        displayName: req.user.name || '',
+        perfilRiesgo: 'Moderado',
+        nivelRiesgo: '4/7',
+        horizontePrincipal: '5-10 años',
+        objetivo: 'Crecimiento',
+        capitalInicial: 0
+      });
+    }
+  const data = doc.data();
+    return res.status(200).json({
+      uid,
+      email: data.email || req.user.email || '',
+      displayName: data.displayName || '',
+      perfilRiesgo: data.perfilRiesgo || 'Moderado',
+      nivelRiesgo: data.nivelRiesgo || '4/7',
+      horizontePrincipal: data.horizontePrincipal || '5-10 años',
+      objetivo: data.objetivo || 'Crecimiento',
+      capitalInicial: Number(data.capitalInicial) || 0
+    });
+  } catch (error) {
+    console.error('Error en getProfile:', error);
+    return res.status(500).json({ error: 'Error al obtener el perfil del usuario.' });
+  }
+};
+  
+
 exports.getUserProfile = async (req, res) => {
   try {
     const uid = req.user.uid;
@@ -7,6 +43,7 @@ exports.getUserProfile = async (req, res) => {
     const userDoc = await userRef.get();
 
     if (!userDoc.exists) {
+      
       const initialProfile = {
         uid: uid,
         email: req.user.email || '',
@@ -74,5 +111,46 @@ exports.updateUserProfile = async (req, res) => {
   } catch (error) {
     console.error('Error al actualizar el perfil en Firestore:', error);
     return res.status(500).json({ error: 'Error interno del servidor al actualizar el perfil.' });
+  }
+};
+exports.updateProfile = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+    const {
+      displayName,
+      perfilRiesgo,
+      nivelRiesgo,
+      horizontePrincipal,
+      objetivo,
+      capitalInicial
+    } = req.body;
+
+    const mapNivel = {
+      Conservador: '2/7',
+      Moderado: '4/7',
+      Agresivo: '6/7'
+    };
+
+    const updatedData = {
+      uid,
+      email: req.user.email || '',
+      displayName: displayName || '',
+      perfilRiesgo: perfilRiesgo || 'Moderado',
+      nivelRiesgo: nivelRiesgo || mapNivel[perfilRiesgo] || '4/7',
+      horizontePrincipal: horizontePrincipal || '5-10 años',
+      objetivo: objetivo || 'Crecimiento',
+      capitalInicial: Number(capitalInicial) || 0,
+      updatedAt: new Date().toISOString()
+    };
+
+    await db.collection('users').doc(uid).set(updatedData, { merge: true });
+
+    return res.status(200).json({
+      message: 'Perfil actualizado correctamente en Firestore.',
+      profile: updatedData
+    });
+  } catch (error) {
+    console.error('Error en updateProfile:', error);
+    return res.status(500).json({ error: 'Error al actualizar el perfil del usuario.' });
   }
 };
